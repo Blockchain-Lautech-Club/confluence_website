@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X, Menu } from "lucide-react";
+import { X, Menu, Images } from "lucide-react";
+import { EVENT_GALLERY_URL } from "@/app/constants/2026";
 
 interface NavbarProps {
   isRegisterOpen?: boolean;
@@ -26,8 +27,8 @@ export default function Navbar({ isRegisterOpen: propsRegisterOpen, setIsRegiste
   const navLinks = [
     { label: "About", href: "#about" },
     { label: "Schedule", href: "#schedule" },
-    // { label: "The Human Layer", href: "#human-layer" },
     { label: "Speakers", href: "#speakers" },
+    { label: "Gallery", href: EVENT_GALLERY_URL },
     { label: "Sponsors", href: "#sponsors" },
     { label: "BCL Hub", href: "https://blockchainlautech.club" },
   ];
@@ -84,16 +85,13 @@ export default function Navbar({ isRegisterOpen: propsRegisterOpen, setIsRegiste
                 </button>
               </Link>
               
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setIsRegisterOpen(true);
-                }}
-                className="text-black bg-[#ccff00] hover:bg-[#b5e000] font-black rounded-full text-xs sm:text-sm px-5 py-2 sm:py-2.5 text-center cursor-pointer transition-all duration-200 neo-shadow-blue border border-black inline-block"
+              <Link
+                href={EVENT_GALLERY_URL}
+                className="text-black bg-[#ccff00] hover:bg-[#b5e000] font-black rounded-full text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 text-center cursor-pointer transition-all duration-200 neo-shadow-blue border border-black inline-flex items-center gap-1.5 hover:scale-105 shadow-[0_0_15px_rgba(204,255,0,0.25)]"
               >
-                Register To Attend
-              </a>
+                <Images className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>View Gallery</span>
+              </Link>
 
               {/* Mobile hamburger menu */}
               <button
@@ -132,6 +130,12 @@ export default function Navbar({ isRegisterOpen: propsRegisterOpen, setIsRegiste
               ))}
               <hr className="border-white/10 my-4" />
               <li className="flex flex-col gap-3">
+                <Link href={EVENT_GALLERY_URL} onClick={() => setIsOpen(false)} className="w-full">
+                  <button className="w-full py-3 bg-[#ccff00] hover:bg-[#b5e000] text-black rounded-xl font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 border border-black shadow-[0_0_20px_rgba(204,255,0,0.3)]">
+                    <Images className="w-4 h-4" />
+                    <span>View Event Gallery</span>
+                  </button>
+                </Link>
                 <Link href="/2025" onClick={() => setIsOpen(false)} className="w-full">
                   <button className="w-full py-3 border border-white/10 rounded-xl font-bold text-slate-300 hover:bg-white/5 transition-colors">
                     Relive Confluence 2025

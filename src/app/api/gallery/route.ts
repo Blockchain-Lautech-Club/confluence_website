@@ -16,12 +16,32 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const track = searchParams.get('track');
+    const edition = searchParams.get('edition') || searchParams.get('year') || '2026';
 
-    let expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025*"';
-    if (track === 'community') {
-      expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025/Community Track [November 8,2025]"';
-    } else if (track === 'dev') {
-      expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025/Dev Track [November 7,2025]"';
+    let expression = 'asset_folder:"gallery/confluence2.0*"';
+
+    if (edition === '2025' || edition === '1.0') {
+      expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025*"';
+      if (track === 'community') {
+        expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025/Community Track [November 8,2025]"';
+      } else if (track === 'dev') {
+        expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025/Dev Track [November 7,2025]"';
+      }
+    } else {
+      // 2026 Confluence 2.0 folders
+      if (track && track !== 'all') {
+        if (track === 'community') expression = 'asset_folder:"gallery/confluence2.0/Community Track*"';
+        else if (track === 'dev') expression = 'asset_folder:"gallery/confluence2.0/Dev Track*"';
+        else if (track === 'founders') expression = 'asset_folder:"gallery/confluence2.0/Founders Track*"';
+        else if (track === 'human') expression = 'asset_folder:"gallery/confluence2.0/Human Layer*"';
+        else if (track === 'picnic') expression = 'asset_folder:"gallery/confluence2.0/Females Guild Picnic*"';
+        else if (track === 'creator') expression = 'asset_folder:"gallery/confluence2.0/Creator Session*"';
+        else if (track === 'sports') expression = 'asset_folder:"gallery/confluence2.0/Novelty Sport*"';
+        else if (track === 'sip') expression = 'asset_folder:"gallery/confluence2.0/Sip and Paint*"';
+        else if (track === 'merchant') expression = 'asset_folder:"gallery/confluence2.0/Merchant Session*"';
+        else if (track === 'dinner') expression = 'asset_folder:"gallery/confluence2.0/Team Dinner*"';
+        else if (track === 'sync') expression = 'asset_folder:"gallery/confluence2.0/Team Sync*"';
+      }
     }
 
     const result = await cloudinary.search
@@ -33,29 +53,75 @@ export async function GET(request: Request) {
     const items = (result.resources || []).map((resource: { secure_url: string; public_id: string; asset_folder?: string }) => {
       const assetFolder = resource.asset_folder || '';
       const publicId = resource.public_id || '';
-      const isDevTrack = assetFolder.includes('Dev Track') || publicId.includes('Dev');
-      const isCommunityTrack = assetFolder.includes('Community Track') || publicId.includes('Community');
 
       let trackName = 'all';
-      if (isDevTrack) trackName = 'dev';
-      if (isCommunityTrack) trackName = 'community';
+      let tag = 'Confluence 2.0';
 
-      const rawName = publicId.split('/').pop() || 'Confluence 2025';
+      if (assetFolder.includes('Community Track') || publicId.includes('Community')) {
+        trackName = 'community';
+        tag = 'Community Track';
+      } else if (assetFolder.includes('Dev Track') || publicId.includes('Dev')) {
+        trackName = 'dev';
+        tag = 'Dev Track';
+      } else if (assetFolder.includes('Founders Track') || publicId.includes('Founders')) {
+        trackName = 'founders';
+        tag = 'Founders Track';
+      } else if (assetFolder.includes('Human Layer') || publicId.includes('Human')) {
+        trackName = 'human';
+        tag = 'Human Layer';
+      } else if (assetFolder.includes('Females Guild Picnic') || publicId.includes('Picnic')) {
+        trackName = 'picnic';
+        tag = 'Females Guild Picnic';
+      } else if (assetFolder.includes('Creator Session') || publicId.includes('Creator')) {
+        trackName = 'creator';
+        tag = 'Creator Session';
+      } else if (assetFolder.includes('Novelty Sport') || publicId.includes('Sport')) {
+        trackName = 'sports';
+        tag = 'Novelty Sport';
+      } else if (assetFolder.includes('Sip and Paint') || publicId.includes('Paint')) {
+        trackName = 'sip';
+        tag = 'Sip & Paint';
+      } else if (assetFolder.includes('Merchant Session') || publicId.includes('Merchant')) {
+        trackName = 'merchant';
+        tag = 'Merchant Session';
+      } else if (assetFolder.includes('Team Dinner') || publicId.includes('Dinner')) {
+        trackName = 'dinner';
+        tag = 'Team Dinner';
+      } else if (assetFolder.includes('Team Sync') || publicId.includes('Sync')) {
+        trackName = 'sync';
+        tag = 'Team Sync';
+      }
+
+      const rawName = publicId.split('/').pop() || 'Confluence 2.0';
       const cleanName = rawName.replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
 
+      // Optimize Cloudinary delivery URL (single cached transform to drastically cut bandwidth)
+      const optimizedUrl = resource.secure_url.includes('/upload/')
+        ? resource.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1000/')
+        : resource.secure_url;
+
       return {
-        image: resource.secure_url,
+        image: optimizedUrl,
         text: cleanName,
         track: trackName,
+        tag,
+        assetFolder,
         publicId,
       };
     });
 
-    return NextResponse.json({
-      configured: true,
-      items,
-      count: items.length,
-    });
+    return NextResponse.json(
+      {
+        configured: true,
+        items,
+        count: items.length,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        },
+      }
+    );
   } catch (error) {
     console.error('Error fetching Cloudinary images:', error);
     // Fallback static items from Cloudinary Confluence 1.0

@@ -4,6 +4,7 @@
 
 // ── Social & Community Links ─────────────────
 export const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/B988O6xgqMTIBXtPqSmOpy";
+export const EVENT_GALLERY_URL = "/gallery";
 
 // ── Speakers ─────────────────────────────────
 export interface Speaker {

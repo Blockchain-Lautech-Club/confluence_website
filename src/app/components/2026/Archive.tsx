@@ -5,12 +5,24 @@ import { ExternalLink, Film, Award } from 'lucide-react';
 
 const archiveData = [
   {
+    id: '2026',
+    version: '2.0',
+    year: '2026',
+    theme: 'Code. Create. Connect. — The Largest Student-led Blockchain Conference in Africa',
+    link: '/',
+    galleryLink: '/gallery',
+    exploreLabel: 'Explore 2.0 Home',
+    isLatest: true,
+  },
+  {
     id: '2025',
     version: '1.0',
     year: '2025',
     theme: 'Ogbomoso\'s digital transformation: BlockChain as a catalyst',
     link: '/2025',
-    isLatest: true,
+    galleryLink: '/2025#gallery',
+    exploreLabel: 'Explore 1.0 Site',
+    isLatest: false,
   },
 ];
 
@@ -64,17 +76,17 @@ const Archive = () => {
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a 
-                  href="/2025#gallery" 
+                  href={item.galleryLink} 
                   className="flex items-center justify-center gap-2 bg-[#ccff00] hover:bg-[#b5e000] text-black py-3 px-4 rounded-xl transition-all font-black text-xs uppercase tracking-wider border border-black neo-shadow-blue"
                 >
                   <Film className="w-4 h-4 text-[#286cfd]" /> View Photo Gallery
                 </a>
                 
                 <a 
-                  href="/2025" 
+                  href={item.link} 
                   className="flex items-center justify-center gap-2 border border-white/10 hover:border-white/20 hover:bg-white/5 text-slate-300 py-3 px-4 rounded-xl transition-all font-bold text-xs uppercase tracking-wider"
                 >
-                  <Award className="w-4 h-4" /> Explore 1.0 Site
+                  <Award className="w-4 h-4" /> {item.exploreLabel}
                 </a>
               </div>
             </div>
