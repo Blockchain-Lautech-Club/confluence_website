@@ -36,93 +36,6 @@ export interface GalleryItem {
   publicId?: string
 }
 
-const FALLBACK_2026_PHOTOS: GalleryItem[] = [
-  {
-    image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731686/img-9944_uigdeq.jpg',
-    text: 'Keynote Address at The Assembly Hall',
-    track: 'community',
-    date: 'Nov 14, 2026',
-    tag: 'Community Track'
-  },
-  {
-    image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733101/IMG_20251107_115424_nz2rto.jpg',
-    text: 'Dev Track: Build on ARC Hackathon Sprint',
-    track: 'dev',
-    date: 'Nov 13, 2026',
-    tag: 'Dev Track'
-  },
-  {
-    image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731684/img-9940_qd8qch.jpg',
-    text: 'The Human Layer: Unplugged Room & Networking',
-    track: 'human',
-    date: 'Nov 12, 2026',
-    tag: 'Human Layer'
-  },
-  {
-    image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731685/img-9943_nju0fh.jpg',
-    text: 'Venture & Ecosystem Panel Discussion',
-    track: 'community',
-    date: 'Nov 14, 2026',
-    tag: 'Community Track'
-  },
-  {
-    image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733099/IMG_20251107_115427_brxxnl.jpg',
-    text: 'Technical Deep-Dive & Smart Contract Workshop',
-    track: 'dev',
-    date: 'Nov 13, 2026',
-    tag: 'Dev Track'
-  },
-  {
-    image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733098/IMG_20251107_115427_1_uhgxxs.jpg',
-    text: 'Founders Fellowship Pitch & Mentorship',
-    track: 'founders',
-    date: 'Nov 12, 2026',
-    tag: 'Founders Track'
-  },
-  {
-    image: '/DSC00431-Enhanced-NR.jpg',
-    text: 'Confluence Attendees & Community Energy',
-    track: 'community',
-    date: 'Nov 14, 2026',
-    tag: 'Community Track'
-  },
-  {
-    image: '/assembly.jpg',
-    text: 'The Assembly Venue, Ogbomoso Main Stage',
-    track: 'community',
-    date: 'Nov 14, 2026',
-    tag: 'Venue Stage'
-  },
-  {
-    image: '/Director (236).jpg',
-    text: 'Student Innovators & Builder Showcase',
-    track: 'dev',
-    date: 'Nov 13, 2026',
-    tag: 'Dev Track'
-  },
-  {
-    image: '/DSC_7598.jpg',
-    text: 'Fireside Chat with Industry Thought Leaders',
-    track: 'human',
-    date: 'Nov 12, 2026',
-    tag: 'Human Layer'
-  },
-  {
-    image: '/sam.JPG',
-    text: 'Females Guild Picnic & Community Bonding',
-    track: 'picnic',
-    date: 'Nov 12, 2026',
-    tag: 'Females Guild Picnic'
-  },
-  {
-    image: '/CONFLUENCEprev.jpg',
-    text: 'Confluence 2.0 Main Hall Gathering',
-    track: 'community',
-    date: 'Nov 14, 2026',
-    tag: 'Community Track'
-  }
-];
-
 const TRACK_FILTERS = [
   { id: 'all', label: 'All (1,000+ Moments)' },
   { id: 'community', label: 'Community Track' },
@@ -138,7 +51,7 @@ const TRACK_FILTERS = [
 ];
 
 export default function Gallery2026() {
-  const [items, setItems] = useState<GalleryItem[]>(FALLBACK_2026_PHOTOS)
+  const [items, setItems] = useState<GalleryItem[]>([])
   const [selectedTrack, setSelectedTrack] = useState<string>('all')
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
@@ -167,9 +80,9 @@ export default function Gallery2026() {
             return
           }
         }
-        setItems(FALLBACK_2026_PHOTOS)
+        setItems([])
       } catch {
-        setItems(FALLBACK_2026_PHOTOS)
+        setItems([])
       } finally {
         setLoading(false)
       }
@@ -272,7 +185,7 @@ export default function Gallery2026() {
           </span>
           <span>•</span>
           <span className="text-[#ccff00] font-black uppercase">
-            {filteredItems.length} Photos Captured
+            {loading ? 'Loading Photos...' : `${filteredItems.length} Photos Captured`}
           </span>
         </div>
       </div>
@@ -301,59 +214,54 @@ export default function Gallery2026() {
         })}
       </div>
 
-      {/* Photo Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {displayedItems.map((item, index) => (
-          <div
-            key={item.publicId || item.image || index}
-            onClick={() => setSelectedIndex(index)}
-            className="group relative bg-black/60 rounded-3xl overflow-hidden border border-white/10 hover:border-[#ccff00]/60 transition-all duration-300 shadow-xl cursor-pointer hover:-translate-y-1 neo-shadow-blue flex flex-col"
-          >
-            {/* Image Container */}
-            <div className="relative w-full aspect-[4/3] overflow-hidden bg-black/80">
-              <Image
-                src={item.image}
-                alt={item.text || 'Confluence 2.0 Photo'}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-              />
+      {/* Loading State / Photo Grid */}
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-24 space-y-4">
+          <Loader2 className="w-10 h-10 text-[#ccff00] animate-spin" />
+          <p className="text-slate-300 text-sm font-bold uppercase tracking-widest">
+            Loading Gallery...
+          </p>
+        </div>
+      ) : displayedItems.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-24 space-y-3 text-center">
+          <Images className="w-10 h-10 text-slate-500" />
+          <p className="text-slate-400 text-sm font-semibold">
+            No photos found in this category yet.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {displayedItems.map((item, index) => (
+            <div
+              key={item.publicId || item.image || index}
+              onClick={() => setSelectedIndex(index)}
+              className="group relative bg-black/60 rounded-3xl overflow-hidden border border-white/10 hover:border-[#ccff00]/60 transition-all duration-300 shadow-xl cursor-pointer hover:-translate-y-1 neo-shadow-blue"
+            >
+              {/* Image Container */}
+              <div className="relative w-full aspect-[4/3] overflow-hidden bg-black/80">
+                <Image
+                  src={item.image}
+                  alt={`Confluence 2.0 Photo ${index + 1}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
 
-              {/* Tag Badge */}
-              {item.tag && (
-                <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md border border-white/20 text-[#ccff00] text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full z-10">
-                  {item.tag}
-                </div>
-              )}
-
-              {/* Hover Overlay with Zoom Icon */}
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                <div className="w-10 h-10 rounded-full bg-[#ccff00] text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
-                  <Maximize2 className="w-5 h-5" />
+                {/* Hover Overlay with Zoom Icon */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                  <div className="w-10 h-10 rounded-full bg-[#ccff00] text-black flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform">
+                    <Maximize2 className="w-5 h-5" />
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Caption & Date */}
-            <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-2">
-              <h3 className="text-white font-bold text-sm sm:text-base leading-snug group-hover:text-[#ccff00] transition-colors line-clamp-2">
-                {item.text || 'Confluence 2.0 Chronicle Moment'}
-              </h3>
-              
-              <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold pt-1 border-t border-white/5">
-                <span>{item.date || 'Confluence 2.0'}</span>
-                <span className="text-[#286cfd] group-hover:text-[#ccff00] transition-colors">
-                  Tap to view →
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Load More Button */}
-      {visibleCount < filteredItems.length && (
+      {!loading && visibleCount < filteredItems.length && (
         <div className="mt-12 text-center">
           <button
             type="button"
@@ -423,39 +331,27 @@ export default function Gallery2026() {
               />
             </div>
 
-            {/* Caption & Navigation controls below image */}
-            <div className="w-full mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-              <div>
-                <span className="text-[10px] uppercase font-black tracking-widest text-[#ccff00] block mb-0.5">
-                  {filteredItems[selectedIndex].tag || 'Confluence 2.0'} · {filteredItems[selectedIndex].date || 'November 2026'}
-                </span>
-                <h2 className="text-white font-extrabold text-base sm:text-lg">
-                  {filteredItems[selectedIndex].text || 'Confluence 2.0 Moment'}
-                </h2>
-              </div>
+            {/* Navigation controls below image */}
+            <div className="w-full mt-4 flex items-center justify-center gap-3">
+              <span className="text-xs text-slate-400 font-mono font-bold">
+                {selectedIndex + 1} / {filteredItems.length}
+              </span>
 
-              {/* Counter & Mobile Controls */}
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-slate-400 font-mono font-bold">
-                  {selectedIndex + 1} / {filteredItems.length}
-                </span>
-
-                <div className="flex sm:hidden items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    className="p-2 rounded-xl bg-white/10 text-white"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="p-2 rounded-xl bg-white/10 text-white"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+              <div className="flex sm:hidden items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="p-2 rounded-xl bg-white/10 text-white"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="p-2 rounded-xl bg-white/10 text-white"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
 

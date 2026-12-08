@@ -16,7 +16,7 @@ export default function PhotoGalleryPreview() {
   useEffect(() => {
     async function fetchGallery() {
       try {
-        const res = await fetch('/api/gallery')
+        const res = await fetch('/api/gallery?edition=2025')
         const data = await res.json()
         if (data.items && data.items.length > 0) {
           setItems(data.items)
@@ -45,9 +45,9 @@ export default function PhotoGalleryPreview() {
 
   // Fallback images if items are loading or API is unconfigured
   const fallbackImages = [
-    { image: "https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731686/img-9944_uigdeq.jpg", text: "Community Track Keynote" },
-    { image: "https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733101/IMG_20251107_115424_nz2rto.jpg", text: "Developer Workshop & Hackathon" },
-    { image: "https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731684/img-9940_qd8qch.jpg", text: "Confluence 1.0 Panel" },
+    { image: "/DSC00431-Enhanced-NR.jpg", text: "Community Track Keynote" },
+    { image: "/Director (236).jpg", text: "Developer Workshop & Hackathon" },
+    { image: "/DSC_7598.jpg", text: "Confluence 1.0 Panel" },
   ]
 
   const displayList = items.length > 0 ? items : fallbackImages

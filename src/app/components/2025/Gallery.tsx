@@ -17,19 +17,19 @@ export default function Gallery() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
 
   const fallbackItems: GalleryItem[] = [
-    { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731686/img-9944_uigdeq.jpg', text: 'Community Track Keynote', track: 'community' },
-    { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731685/img-9943_nju0fh.jpg', text: 'Panel Discussion', track: 'community' },
-    { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731684/img-9940_qd8qch.jpg', text: 'Networking Session', track: 'community' },
-    { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733101/IMG_20251107_115424_nz2rto.jpg', text: 'Dev Hackathon Prep', track: 'dev' },
-    { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733099/IMG_20251107_115427_brxxnl.jpg', text: 'Workshop Coding', track: 'dev' },
-    { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733098/IMG_20251107_115427_1_uhgxxs.jpg', text: 'Developer Keynote', track: 'dev' },
+    { image: '/DSC00431-Enhanced-NR.jpg', text: 'Community Track Keynote', track: 'community' },
+    { image: '/assembly.jpg', text: 'Panel Discussion', track: 'community' },
+    { image: '/sam.JPG', text: 'Networking Session', track: 'community' },
+    { image: '/Director (236).jpg', text: 'Dev Hackathon Prep', track: 'dev' },
+    { image: '/DSC_7598.jpg', text: 'Workshop Coding', track: 'dev' },
+    { image: '/CONFLUENCEprev.jpg', text: 'Developer Keynote', track: 'dev' },
   ]
 
   useEffect(() => {
     async function fetchGallery() {
       try {
         setLoading(true)
-        const res = await fetch('/api/gallery?track=all')
+        const res = await fetch('/api/gallery?edition=2025&track=all')
         const data = await res.json()
         if (data.items && data.items.length > 0) {
           setItems(data.items)

@@ -1,118 +1,103 @@
 import { NextResponse } from 'next/server';
-import { v2 as cloudinary } from 'cloudinary';
+import { listR2Images } from '@/lib/r2';
+
+const FALLBACK_ITEMS = [
+  { image: '/DSC00431-Enhanced-NR.jpg', text: 'Confluence Community Keynote', track: 'community', tag: 'Community Track' },
+  { image: '/assembly.jpg', text: 'The Assembly Venue, Ogbomoso', track: 'community', tag: 'Community Track' },
+  { image: '/Director (236).jpg', text: 'Dev Hackathon & Builder Showcase', track: 'dev', tag: 'Dev Track' },
+  { image: '/DSC_7598.jpg', text: 'Fireside Chat & Panel Discussion', track: 'human', tag: 'Human Layer' },
+  { image: '/sam.JPG', text: 'Ecosystem Leaders & Community Partners', track: 'community', tag: 'Community Track' },
+  { image: '/CONFLUENCEprev.jpg', text: 'Confluence Main Hall Gathering', track: 'community', tag: 'Community Track' },
+];
 
 export async function GET(request: Request) {
   try {
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME || 'zz3ptcjd';
-    const apiKey = process.env.CLOUDINARY_API_KEY || '277748733633444';
-    const apiSecret = process.env.CLOUDINARY_API_SECRET || 's3HaHcFAK4hRVRYi8JL92j9qUes';
-
-    cloudinary.config({
-      cloud_name: cloudName,
-      api_key: apiKey,
-      api_secret: apiSecret,
-      secure: true,
-    });
-
     const { searchParams } = new URL(request.url);
     const track = searchParams.get('track');
     const edition = searchParams.get('edition') || searchParams.get('year') || '2026';
 
-    let expression = 'asset_folder:"gallery/confluence2.0*"';
+    let prefix = 'gallery/confluence2.0/';
 
     if (edition === '2025' || edition === '1.0') {
-      expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025*"';
+      prefix = 'gallery/Confluence 1.0 Nov 2025/';
       if (track === 'community') {
-        expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025/Community Track [November 8,2025]"';
+        prefix = 'gallery/Confluence 1.0 Nov 2025/Community Track [November 8,2025]/';
       } else if (track === 'dev') {
-        expression = 'asset_folder:"gallery/Confluence 1.0 Nov 2025/Dev Track [November 7,2025]"';
+        prefix = 'gallery/Confluence 1.0 Nov 2025/Dev Track [November 7,2025]/';
       }
-    } else {
-      // 2026 Confluence 2.0 folders
-      if (track && track !== 'all') {
-        if (track === 'community') expression = 'asset_folder:"gallery/confluence2.0/Community Track*"';
-        else if (track === 'dev') expression = 'asset_folder:"gallery/confluence2.0/Dev Track*"';
-        else if (track === 'founders') expression = 'asset_folder:"gallery/confluence2.0/Founders Track*"';
-        else if (track === 'human') expression = 'asset_folder:"gallery/confluence2.0/Human Layer*"';
-        else if (track === 'picnic') expression = 'asset_folder:"gallery/confluence2.0/Females Guild Picnic*"';
-        else if (track === 'creator') expression = 'asset_folder:"gallery/confluence2.0/Creator Session*"';
-        else if (track === 'sports') expression = 'asset_folder:"gallery/confluence2.0/Novelty Sport*"';
-        else if (track === 'sip') expression = 'asset_folder:"gallery/confluence2.0/Sip and Paint*"';
-        else if (track === 'merchant') expression = 'asset_folder:"gallery/confluence2.0/Merchant Session*"';
-        else if (track === 'dinner') expression = 'asset_folder:"gallery/confluence2.0/Team Dinner*"';
-        else if (track === 'sync') expression = 'asset_folder:"gallery/confluence2.0/Team Sync*"';
-      }
+    } else if (track && track !== 'all') {
+      if (track === 'community') prefix = 'gallery/confluence2.0/Community Track/';
+      else if (track === 'dev') prefix = 'gallery/confluence2.0/Dev Track/';
+      else if (track === 'founders') prefix = 'gallery/confluence2.0/Founders Track/';
+      else if (track === 'human') prefix = 'gallery/confluence2.0/Human Layer/';
+      else if (track === 'picnic') prefix = 'gallery/confluence2.0/Females Guild Picnic/';
+      else if (track === 'creator') prefix = 'gallery/confluence2.0/Creator Session/';
+      else if (track === 'sports') prefix = 'gallery/confluence2.0/Novelty Sport/';
+      else if (track === 'sip') prefix = 'gallery/confluence2.0/Sip and Paint/';
+      else if (track === 'merchant') prefix = 'gallery/confluence2.0/Merchant Session/';
+      else if (track === 'dinner') prefix = 'gallery/confluence2.0/Team Dinner/';
+      else if (track === 'sync') prefix = 'gallery/confluence2.0/Team Sync/';
     }
 
-    const result = await cloudinary.search
-      .expression(expression)
-      .sort_by('public_id', 'asc')
-      .max_results(500)
-      .execute();
+    const objects = await listR2Images(prefix);
 
-    const items = (result.resources || []).map((resource: { secure_url: string; public_id: string; asset_folder?: string }) => {
-      const assetFolder = resource.asset_folder || '';
-      const publicId = resource.public_id || '';
+    const items = objects.map((obj) => {
+      const key = obj.key;
 
       let trackName = 'all';
-      let tag = 'Confluence 2.0';
+      let tag = edition === '2025' || edition === '1.0' ? 'Confluence 1.0' : 'Confluence 2.0';
 
-      if (assetFolder.includes('Community Track') || publicId.includes('Community')) {
+      if (key.includes('Community Track')) {
         trackName = 'community';
         tag = 'Community Track';
-      } else if (assetFolder.includes('Dev Track') || publicId.includes('Dev')) {
+      } else if (key.includes('Dev Track')) {
         trackName = 'dev';
         tag = 'Dev Track';
-      } else if (assetFolder.includes('Founders Track') || publicId.includes('Founders')) {
+      } else if (key.includes('Founders Track')) {
         trackName = 'founders';
         tag = 'Founders Track';
-      } else if (assetFolder.includes('Human Layer') || publicId.includes('Human')) {
+      } else if (key.includes('Human Layer')) {
         trackName = 'human';
         tag = 'Human Layer';
-      } else if (assetFolder.includes('Females Guild Picnic') || publicId.includes('Picnic')) {
+      } else if (key.includes('Females Guild Picnic')) {
         trackName = 'picnic';
         tag = 'Females Guild Picnic';
-      } else if (assetFolder.includes('Creator Session') || publicId.includes('Creator')) {
+      } else if (key.includes('Creator Session')) {
         trackName = 'creator';
         tag = 'Creator Session';
-      } else if (assetFolder.includes('Novelty Sport') || publicId.includes('Sport')) {
+      } else if (key.includes('Novelty Sport')) {
         trackName = 'sports';
         tag = 'Novelty Sport';
-      } else if (assetFolder.includes('Sip and Paint') || publicId.includes('Paint')) {
+      } else if (key.includes('Sip and Paint')) {
         trackName = 'sip';
         tag = 'Sip & Paint';
-      } else if (assetFolder.includes('Merchant Session') || publicId.includes('Merchant')) {
+      } else if (key.includes('Merchant Session')) {
         trackName = 'merchant';
         tag = 'Merchant Session';
-      } else if (assetFolder.includes('Team Dinner') || publicId.includes('Dinner')) {
+      } else if (key.includes('Team Dinner')) {
         trackName = 'dinner';
         tag = 'Team Dinner';
-      } else if (assetFolder.includes('Team Sync') || publicId.includes('Sync')) {
+      } else if (key.includes('Team Sync')) {
         trackName = 'sync';
         tag = 'Team Sync';
       }
 
-      const rawName = publicId.split('/').pop() || 'Confluence 2.0';
+      const rawName = key.split('/').pop() || tag;
       const cleanName = rawName.replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
 
-      // Optimize Cloudinary delivery URL (single cached transform to drastically cut bandwidth)
-      const optimizedUrl = resource.secure_url.includes('/upload/')
-        ? resource.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1000/')
-        : resource.secure_url;
-
       return {
-        image: optimizedUrl,
+        image: obj.url,
         text: cleanName,
         track: trackName,
         tag,
-        assetFolder,
-        publicId,
+        publicId: key,
       };
     });
 
     return NextResponse.json(
       {
         configured: true,
+        provider: 'cloudflare-r2',
         items,
         count: items.length,
       },
@@ -123,18 +108,9 @@ export async function GET(request: Request) {
       }
     );
   } catch (error) {
-    console.error('Error fetching Cloudinary images:', error);
-    // Fallback static items from Cloudinary Confluence 1.0
-    const fallbackItems = [
-      { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731686/img-9944_uigdeq.jpg', text: 'Community Keynote', track: 'community' },
-      { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731685/img-9943_nju0fh.jpg', text: 'Panel Discussion', track: 'community' },
-      { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789731684/img-9940_qd8qch.jpg', text: 'Networking Session', track: 'community' },
-      { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733101/IMG_20251107_115424_nz2rto.jpg', text: 'Dev Hackathon Prep', track: 'dev' },
-      { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733099/IMG_20251107_115427_brxxnl.jpg', text: 'Workshop Coding', track: 'dev' },
-      { image: 'https://res.cloudinary.com/zz3ptcjd/image/upload/v1789733098/IMG_20251107_115427_1_uhgxxs.jpg', text: 'Developer Keynote', track: 'dev' },
-    ];
+    console.error('Error fetching Cloudflare R2 images:', error);
     return NextResponse.json(
-      { configured: true, items: fallbackItems, count: fallbackItems.length },
+      { configured: false, items: FALLBACK_ITEMS, count: FALLBACK_ITEMS.length },
       { status: 200 }
     );
   }
